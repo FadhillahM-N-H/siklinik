@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Repositories;
+
+use Illuminate\Support\Facades\DB;
+
+class LaporanRepository
+{
+    // Kartu Ringkasan Atas Dashboard
+    public function getRingkasanDashboard(int $tahun, int $bulan): array
+    {
+        $totalPasien = DB::select("SELECT COUNT(id_pasien) AS total FROM pasien")[0]->total ?? 0;
+        $totalDokter = DB::select("SELECT COUNT(id_dokter) AS total FROM dokter")[0]->total ?? 0;
+
+        $kunjunganBulan = DB::select("
+            SELECT COUNT(id_kunjungan) AS jumlah, COALESCE(SUM(biaya), 0) AS pendapatan
+            FROM kunjungan
+            WHERE YEAR(tgl_kunjungan) = ? AND MONTH(tgl_kunjungan) = ?
+        ", [$tahun, $bulan])[0];
+
+        return [
+            'total_pasien'     => $totalPasien,
+            'total_dokter'     => $totalDokter,
+            'kunjungan_bulan'  => $kunjunganBulan->jumlah ?? 0,
+            'pendapatan_bulan' => $kunjunganBulan->pendapatan ?? 0,
+        ];
+    }
+
+    // Soal 4c: Kinerja dokter per bulan (jumlah kunjungan & total pendapatan)
+    public function getKinerjaDokterBulanan(int $tahun, int $bulan): array
+    {
+        $sql = "
+            SELECT d.id_dokter, d.nama_dokter, d.spesialis,
+                   COUNT(k.id_kunjungan) AS jumlah_kunjungan,
+                   SUM(k.biaya) AS total_pendapatan
+            FROM dokter d
+            INNER JOIN kunjungan k ON d.id_dokter = k.id_dokter
+            WHERE YEAR(k.tgl_kunjungan) = ? AND MONTH(k.tgl_kunjungan) = ?
+            GROUP BY d.id_dokter, d.nama_dokter, d.spesialis
+            ORDER BY total_pendapatan DESC
+        ";
+        return DB::select($sql, [$tahun, $bulan]);
+    }
+}

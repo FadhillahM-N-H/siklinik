@@ -1,0 +1,91 @@
+@extends('layouts.app')
+
+@section('title', 'Dashboard Klinik')
+
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Dashboard Klinik</h3>
+        <small class="text-muted">Ringkasan operasional dan analitik data klinik</small>
+    </div>
+
+    <form method="GET" action="{{ route('dashboard') }}" class="d-flex gap-2">
+        <input type="month" name="periode" value="{{ $periode }}" class="form-control">
+        <button type="submit" class="btn btn-danger">Tampilkan</button>
+    </form>
+</div>
+
+<!-- 4 Kartu Ringkasan Atas -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-danger">
+            <div class="card-body">
+                <div class="text-muted small">Pasien Terdaftar</div>
+                <h2 class="fw-bold text-danger mb-0">{{ $ringkasan['total_pasien'] }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-secondary">
+            <div class="card-body">
+                <div class="text-muted small">Total Dokter</div>
+                <h2 class="fw-bold text-dark mb-0">{{ $ringkasan['total_dokter'] }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-primary">
+            <div class="card-body">
+                <div class="text-muted small">Kunjungan ({{ \App\Helpers\FormatHelper::tanggal($periode . '-01', 'M Y') }})</div>
+                <h2 class="fw-bold text-primary mb-0">{{ $ringkasan['kunjungan_bulan'] }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-success">
+            <div class="card-body">
+                <div class="text-muted small">Pendapatan ({{ \App\Helpers\FormatHelper::tanggal($periode . '-01', 'M Y') }})</div>
+                <h4 class="fw-bold text-success mb-0 mt-1">{{ \App\Helpers\FormatHelper::rupiah($ringkasan['pendapatan_bulan']) }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Baris 1: Soal 4c & Placeholder 4f -->
+<div class="row g-3 mb-4" id="baris-analitik-1">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                <span>Kinerja Dokter – {{ \App\Helpers\FormatHelper::tanggal($periode . '-01', 'F Y') }}</span>
+                <span class="badge bg-danger">Soal 4c</span>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Dokter</th>
+                            <th>Spesialis</th>
+                            <th class="text-center">Kunjungan</th>
+                            <th class="text-end">Pendapatan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($kinerjaDokter as $row)
+                            <tr>
+                                <td class="fw-semibold">{{ $row->nama_dokter }}</td>
+                                <td>{{ $row->spesialis }}</td>
+                                <td class="text-center">{{ $row->jumlah_kunjungan }}</td>
+                                <td class="text-end fw-semibold">{{ \App\Helpers\FormatHelper::rupiah($row->total_pendapatan) }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">Tidak ada kunjungan pada periode ini.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
