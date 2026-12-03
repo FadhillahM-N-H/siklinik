@@ -46,9 +46,9 @@
 
 | Anggota | Peran & Modul | Tanggung Jawab Halaman |
 | :--- | :--- | :--- |
-| **Anggota 1** (`[Nama Anggota 1]`) | Dashboard & Laporan | `/dashboard`, `/laporan` (Grafik, Kinerja Dokter, Rata-rata Biaya, Pasien Rutin) |
-| **Anggota 2** (`[Nama Anggota 2]`) | Master Pasien & Profil | `/pasien`, `/pasien/{id}` (CRUD Pasien, Hitung Usia & Lansia, Linimasa Kunjungan) |
-| **Anggota 3** (`[Nama Anggota 3]`) | Master Dokter & Kunjungan | `/dokter`, `/kunjungan` (CRUD Dokter, Filter Spesialis, Transaksi & Cetak Bukti) |
+| **Anggota 1** (`[Fadhillah Muhammad Nur Hafiz]`) | Dashboard & Laporan | `/dashboard`, `/laporan` (Grafik, Kinerja Dokter, Rata-rata Biaya, Pasien Rutin) |
+| **Anggota 2** (`[Rafif Edyna Zada Ramadhan]`) | Master Pasien & Profil | `/pasien`, `/pasien/{id}` (CRUD Pasien, Hitung Usia & Lansia, Linimasa Kunjungan) |
+| **Anggota 3** (`[Akbar Wangsa Da Lama]`) | Master Dokter & Kunjungan | `/dokter`, `/kunjungan` (CRUD Dokter, Filter Spesialis, Transaksi & Cetak Bukti) |
 
 ---
 
