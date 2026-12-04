@@ -12,13 +12,17 @@ class DashboardController extends Controller
         $periode = $request->input('periode', '2026-10');
         [$tahun, $bulan] = explode('-', $periode);
 
-        $ringkasan     = $repo->getRingkasanDashboard((int) $tahun, (int) $bulan);
-        $kinerjaDokter = $repo->getKinerjaDokterBulanan((int) $tahun, (int) $bulan);
+        $ringkasan       = $repo->getRingkasanDashboard((int) $tahun, (int) $bulan);
+        $kinerjaDokter   = $repo->getKinerjaDokterBulanan((int) $tahun, (int) $bulan);
+        $komposisiPasien = $repo->getKomposisiJenisKelamin();
 
         return view('dashboard.index', compact(
             'periode',
             'ringkasan',
-            'kinerjaDokter'
+            'kinerjaDokter',
+            'komposisiPasien'
         ));
     }
+
+    
 }

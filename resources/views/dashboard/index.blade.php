@@ -51,8 +51,9 @@
     </div>
 </div>
 
-<!-- Baris 1: Soal 4c & Placeholder 4f -->
+<!-- Baris 1: Soal 4c & Soal 4f -->
 <div class="row g-3 mb-4" id="baris-analitik-1">
+    <!-- Soal 4c: Kinerja Dokter per Bulan -->
     <div class="col-md-7">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white fw-bold d-flex justify-content-between">
@@ -87,5 +88,36 @@
             </div>
         </div>
     </div>
+
+    <!-- Soal 4f: Komposisi Pasien L/P -->
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                <span>Komposisi Pasien (L / P)</span>
+                <span class="badge bg-danger">Soal 4f</span>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <div style="max-width: 240px; width: 100%;">
+                    <canvas id="chartKomposisi"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    const dataKomposisi = @json($komposisiPasien);
+    new Chart(document.getElementById('chartKomposisi'), {
+        type: 'doughnut',
+        data: {
+            labels: dataKomposisi.map(item => item.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan'),
+            datasets: [{
+                data: dataKomposisi.map(item => item.jumlah_pasien),
+                backgroundColor: ['#0284c7', '#e11d48']
+            }]
+        }
+    });
+</script>
+@endpush

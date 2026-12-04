@@ -41,4 +41,15 @@ class LaporanRepository
         ";
         return DB::select($sql, [$tahun, $bulan]);
     }
+
+    // Soal 4f: Komposisi pasien per jenis kelamin
+    public function getKomposisiJenisKelamin(): array
+    {
+        $sql = "
+            SELECT jenis_kelamin, COUNT(id_pasien) AS jumlah_pasien
+            FROM pasien
+            GROUP BY jenis_kelamin
+        ";
+        return DB::select($sql);
+    }
 }
