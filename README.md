@@ -76,6 +76,7 @@ Ikuti langkah berikut untuk menjalankan proyek dari awal:
 4. **Impor Database (`db_klinik`)**
    * Buat database kosong di MySQL/MariaDB bernama `db_klinik`.
    * Impor file `database/01_schema_dan_data.sql` melalui phpMyAdmin atau MySQL CLI.
+   * Lalu impor `database/02_tabel_log_kunjungan.sql` (tabel log koreksi kunjungan, dipakai halaman Kunjungan).
    * *(Jangan jalankan `php artisan migrate` agar struktur tabel inti tetap sesuai ketentuan).*
 
 5. **Sesuaikan Pengaturan Database & Tanggal Acuan di `.env`**
