@@ -10,6 +10,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class PasienController extends Controller
 {
+    // Pasien rutin = berkunjung lebih dari 3 kali dalam tahun acuan (Soal 4j)
+    private const BATAS_RUTIN = 3;
+
     public function __construct(private PasienRepository $pasien) {}
 
     public function index(Request $request)
@@ -40,8 +43,11 @@ class PasienController extends Controller
         }
 
         $kunjungan = $this->pasien->riwayatKunjungan($id);
+        $ringkasan = $this->pasien->ringkasanTahunan($id);
+        $rutin = (int) $ringkasan->jumlah_kunjungan > self::BATAS_RUTIN;
+        $tahun = date('Y', strtotime(config('klinik.tanggal_acuan') ?? date('Y-m-d')));
 
-        return view('pasien.show', compact('pasien', 'kunjungan'));
+        return view('pasien.show', compact('pasien', 'kunjungan', 'ringkasan', 'rutin', 'tahun'));
     }
 
     public function store(PasienRequest $request)

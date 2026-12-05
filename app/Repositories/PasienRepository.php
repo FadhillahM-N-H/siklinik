@@ -103,6 +103,29 @@ class PasienRepository
         );
     }
 
+    // Soal 4j - Ringkasan kunjungan dan total biaya satu pasien pada tahun acuan
+    // (LEFT JOIN supaya pasien tanpa kunjungan tetap menghasilkan baris bernilai 0;
+    //  status "Pasien Rutin" ditentukan di controller: jumlah_kunjungan > 3)
+    public function ringkasanTahunan(string $id): object
+    {
+        $acuan = config('klinik.tanggal_acuan') ?? date('Y-m-d');
+
+        $hasil = DB::select(
+            "SELECT p.id_pasien,
+                    COUNT(k.id_kunjungan) AS jumlah_kunjungan,
+                    COALESCE(SUM(k.biaya), 0) AS total_biaya
+             FROM pasien p
+             LEFT JOIN kunjungan k
+                    ON k.id_pasien = p.id_pasien
+                   AND YEAR(k.tgl_kunjungan) = YEAR(?)
+             WHERE p.id_pasien = ?
+             GROUP BY p.id_pasien",
+            [$acuan, $id]
+        );
+
+        return $hasil[0] ?? (object) ['id_pasien' => $id, 'jumlah_kunjungan' => 0, 'total_biaya' => 0];
+    }
+
     // CRUD Pasien - Tambah pasien baru dengan ID otomatis (P001, P002, dst.), dalam satu transaksi
     public function tambah(array $data): string
     {

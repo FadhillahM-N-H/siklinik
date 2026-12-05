@@ -11,7 +11,12 @@
 {{-- Biodata --}}
 <div class="card mb-4">
     <div class="card-body">
-        <h2 class="h5 mb-3">{{ $pasien->nama }}</h2>
+        <h2 class="h5 mb-3">
+            {{ $pasien->nama }}
+            @if($rutin)
+                <span class="badge bg-success ms-2"><i class="bi bi-award"></i> Pasien Rutin</span>
+            @endif
+        </h2>
         <div class="row g-3">
             <div class="col-sm-6 col-md-3">
                 <div class="text-muted small">ID Pasien</div>
@@ -36,6 +41,32 @@
         </div>
     </div>
 </div>
+
+{{-- Ringkasan tahun acuan (Soal 4j) --}}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Kunjungan tahun {{ $tahun }}</div>
+                <div class="h4 mb-0">{{ $ringkasan->jumlah_kunjungan }} kunjungan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Total biaya berobat tahun {{ $tahun }}</div>
+                <div class="h4 mb-0">Rp{{ number_format($ringkasan->total_biaya, 0, ',', '.') }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+<p class="small text-muted mb-4">
+    Pasien Rutin = berkunjung lebih dari 3 kali dalam tahun {{ $tahun }}.
+    @if(!$rutin)
+        Pasien ini belum memenuhi syarat tersebut.
+    @endif
+</p>
 
 {{-- Linimasa kunjungan --}}
 <h2 class="h5 mb-3">Linimasa Riwayat Kunjungan</h2>
