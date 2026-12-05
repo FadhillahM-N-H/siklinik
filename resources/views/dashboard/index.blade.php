@@ -104,10 +104,47 @@
         </div>
     </div>
 </div>
+
+<!-- Baris 2: Soal 4g & Soal 4i -->
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                <span>5 Diagnosa Terbanyak</span>
+                <span class="badge bg-danger">Soal 4g</span>
+            </div>
+            <div class="card-body">
+                <canvas id="chartDiagnosa" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                <span>Dokter Belum Menangani Pasien</span>
+                <span class="badge bg-danger">Soal 4i</span>
+            </div>
+            <div class="card-body">
+                @forelse($dokterBelumAktif as $dok)
+                    <div class="p-3 mb-2 bg-light rounded border-start border-4 border-warning">
+                        <div class="fw-bold">{{ $dok->nama_dokter }}</div>
+                        <div class="small text-muted mb-1">Spesialis: {{ $dok->spesialis }}</div>
+                        <span class="badge bg-warning text-dark">0 kunjungan</span>
+                    </div>
+                @empty
+                    <p class="text-muted mb-0">Semua dokter sudah pernah menangani pasien.</p>
+                @endforelse
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
 <script>
+    // Grafik Komposisi Pasien (Soal 4f)
     const dataKomposisi = @json($komposisiPasien);
     new Chart(document.getElementById('chartKomposisi'), {
         type: 'doughnut',
@@ -117,6 +154,26 @@
                 data: dataKomposisi.map(item => item.jumlah_pasien),
                 backgroundColor: ['#0284c7', '#e11d48']
             }]
+        }
+    });
+
+    // Grafik 5 Diagnosa Terbanyak (Soal 4g)
+    const dataDiagnosa = @json($diagnosaTerbanyak);
+    new Chart(document.getElementById('chartDiagnosa'), {
+        type: 'bar',
+        data: {
+            labels: dataDiagnosa.map(item => item.diagnosa),
+            datasets: [{
+                label: 'Jumlah Kasus',
+                data: dataDiagnosa.map(item => item.jumlah_kasus),
+                backgroundColor: '#be123c',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
         }
     });
 </script>

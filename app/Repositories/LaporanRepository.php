@@ -52,4 +52,29 @@ class LaporanRepository
         ";
         return DB::select($sql);
     }
+
+    // Soal 4g: 5 diagnosa terbanyak
+    public function getDiagnosaTerbanyak(): array
+    {
+        $sql = "
+            SELECT diagnosa, COUNT(id_kunjungan) AS jumlah_kasus
+            FROM kunjungan
+            GROUP BY diagnosa
+            ORDER BY jumlah_kasus DESC
+            LIMIT 5
+        ";
+        return DB::select($sql);
+    }
+
+    // Soal 4i: Dokter yang belum pernah menangani pasien
+    public function getDokterBelumAktif(): array
+    {
+        $sql = "
+            SELECT d.id_dokter, d.nama_dokter, d.spesialis
+            FROM dokter d
+            LEFT JOIN kunjungan k ON d.id_dokter = k.id_dokter
+            WHERE k.id_kunjungan IS NULL
+        ";
+        return DB::select($sql);
+    }
 }
