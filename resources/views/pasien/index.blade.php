@@ -44,7 +44,7 @@
             @forelse($daftarPasien as $p)
                 <tr>
                     <td>{{ $p->id_pasien }}</td>
-                    <td>{{ $p->nama }}</td>
+                    <td><a href="{{ route('pasien.show', $p->id_pasien) }}" class="text-decoration-none fw-semibold">{{ $p->nama }}</a></td>
                     <td>{{ \Carbon\Carbon::parse($p->tgl_lahir)->format('d/m/Y') }}</td>
                     <td>{{ $p->jenis_kelamin }}</td>
                     <td>{{ $p->usia }} th</td>

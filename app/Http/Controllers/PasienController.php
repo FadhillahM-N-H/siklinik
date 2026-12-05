@@ -30,6 +30,20 @@ class PasienController extends Controller
         return view('pasien.index', compact('daftarPasien', 'lansia', 'cari'));
     }
 
+    public function show(string $id)
+    {
+        $pasien = $this->pasien->profil($id);
+
+        if ($pasien === null) {
+            return redirect()->route('pasien.index')
+                ->with('error', "Pasien dengan ID {$id} tidak ditemukan.");
+        }
+
+        $kunjungan = $this->pasien->riwayatKunjungan($id);
+
+        return view('pasien.show', compact('pasien', 'kunjungan'));
+    }
+
     public function store(PasienRequest $request)
     {
         try {

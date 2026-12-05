@@ -73,6 +73,36 @@ class PasienRepository
         return $hasil[0] ?? null;
     }
 
+    // Soal 4b - Biodata pasien beserta usia terhadap tanggal acuan (null jika tidak ada)
+    public function profil(string $id): ?object
+    {
+        $acuan = config('klinik.tanggal_acuan') ?? date('Y-m-d');
+
+        $hasil = DB::select(
+            "SELECT id_pasien, nama, tgl_lahir, jenis_kelamin, alamat,
+                    TIMESTAMPDIFF(YEAR, tgl_lahir, ?) AS usia
+             FROM pasien
+             WHERE id_pasien = ?",
+            [$acuan, $id]
+        );
+
+        return $hasil[0] ?? null;
+    }
+
+    // Soal 4b - Linimasa riwayat kunjungan pasien (INNER JOIN kunjungan-dokter), terbaru di atas
+    public function riwayatKunjungan(string $id): array
+    {
+        return DB::select(
+            "SELECT k.id_kunjungan, k.tgl_kunjungan, d.nama_dokter, d.spesialis,
+                    k.diagnosa, k.biaya
+             FROM kunjungan k
+             INNER JOIN dokter d ON k.id_dokter = d.id_dokter
+             WHERE k.id_pasien = ?
+             ORDER BY k.tgl_kunjungan DESC, k.id_kunjungan DESC",
+            [$id]
+        );
+    }
+
     // CRUD Pasien - Tambah pasien baru dengan ID otomatis (P001, P002, dst.), dalam satu transaksi
     public function tambah(array $data): string
     {
