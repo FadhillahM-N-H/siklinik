@@ -77,4 +77,36 @@ class LaporanRepository
         ";
         return DB::select($sql);
     }
+
+        // Soal 4h: Rata-rata biaya per spesialis
+    public function getRataRataBiayaSpesialis(): array
+    {
+        $sql = "
+            SELECT d.spesialis,
+                   COUNT(k.id_kunjungan) AS jumlah_kunjungan,
+                   ROUND(AVG(k.biaya), 2) AS rata_rata_biaya
+            FROM dokter d
+            INNER JOIN kunjungan k ON d.id_dokter = k.id_dokter
+            GROUP BY d.spesialis
+            ORDER BY rata_rata_biaya DESC
+        ";
+        return DB::select($sql);
+    }
+
+    // Soal 4j: Pasien rutin (> 3 kunjungan pada tahun acuan)
+    public function getPasienRutin(string $tanggalAcuan): array
+    {
+        $sql = "
+            SELECT p.id_pasien, p.nama, p.jenis_kelamin,
+                   COUNT(k.id_kunjungan) AS jumlah_kunjungan,
+                   SUM(k.biaya) AS total_biaya
+            FROM pasien p
+            INNER JOIN kunjungan k ON p.id_pasien = k.id_pasien
+            WHERE YEAR(k.tgl_kunjungan) = YEAR(?)
+            GROUP BY p.id_pasien, p.nama, p.jenis_kelamin
+            HAVING COUNT(k.id_kunjungan) > 3
+            ORDER BY jumlah_kunjungan DESC
+        ";
+        return DB::select($sql, [$tanggalAcuan]);
+    }
 }
