@@ -60,4 +60,32 @@ class PasienController extends Controller
         return redirect()->route('pasien.index')
             ->with('success', "Data pasien {$id} berhasil diubah.");
     }
+
+    public function destroy(string $id)
+    {
+        $pasien = $this->pasien->temukan($id);
+
+        if ($pasien === null) {
+            return redirect()->route('pasien.index')
+                ->with('error', "Pasien dengan ID {$id} tidak ditemukan.");
+        }
+
+        try {
+            $this->pasien->hapus($id);
+        } catch (QueryException $e) {
+            // SQLSTATE 23000 = pelanggaran integritas (foreign key): pasien masih punya kunjungan
+            $kodeSql = $e->errorInfo[0] ?? (string) $e->getCode();
+
+            if ($kodeSql === '23000') {
+                return redirect()->route('pasien.index')
+                    ->with('error', "Pasien {$pasien->nama} ({$id}) tidak dapat dihapus karena sudah memiliki riwayat kunjungan.");
+            }
+
+            return redirect()->route('pasien.index')
+                ->with('error', 'Data pasien gagal dihapus. Silakan coba lagi.');
+        }
+
+        return redirect()->route('pasien.index')
+            ->with('success', "Pasien {$pasien->nama} ({$id}) berhasil dihapus.");
+    }
 }

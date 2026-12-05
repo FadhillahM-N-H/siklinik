@@ -49,7 +49,7 @@
                     <td>{{ $p->jenis_kelamin }}</td>
                     <td>{{ $p->usia }} th</td>
                     <td>{{ $p->alamat }}</td>
-                    <td>
+                    <td class="text-nowrap">
                         <button type="button" class="btn btn-sm btn-outline-primary btn-ubah"
                                 data-id="{{ $p->id_pasien }}"
                                 data-nama="{{ $p->nama }}"
@@ -57,6 +57,11 @@
                                 data-jk="{{ $p->jenis_kelamin }}"
                                 data-alamat="{{ $p->alamat }}">
                             <i class="bi bi-pencil"></i> Ubah
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-hapus"
+                                data-id="{{ $p->id_pasien }}"
+                                data-nama="{{ $p->nama }}">
+                            <i class="bi bi-trash"></i> Hapus
                         </button>
                     </td>
                 </tr>
@@ -187,9 +192,36 @@
     </div>
 </div>
 
+{{-- Modal Konfirmasi Hapus Pasien --}}
+<div class="modal fade" id="modalHapus" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" id="formHapus" action="" class="modal-content">
+            @csrf
+            @method('DELETE')
+
+            <div class="modal-header">
+                <h5 class="modal-title">Hapus Pasien</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="mb-1">Yakin ingin menghapus pasien berikut?</p>
+                <p class="fw-bold mb-2"><span id="hapusId"></span> - <span id="hapusNama"></span></p>
+                <p class="small text-muted mb-0">Tindakan ini tidak dapat dibatalkan. Pasien yang sudah memiliki riwayat kunjungan tidak dapat dihapus.</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         var modalUbah = new bootstrap.Modal(document.getElementById('modalUbah'));
+        var modalHapus = new bootstrap.Modal(document.getElementById('modalHapus'));
 
         // Isi form ubah dari data baris yang diklik
         document.querySelectorAll('.btn-ubah').forEach(function (tombol) {
@@ -203,6 +235,17 @@
                 document.getElementById('ubahJk').value = tombol.dataset.jk;
                 document.getElementById('ubahAlamat').value = tombol.dataset.alamat;
                 modalUbah.show();
+            });
+        });
+
+        // Isi modal konfirmasi hapus dari data baris yang diklik
+        document.querySelectorAll('.btn-hapus').forEach(function (tombol) {
+            tombol.addEventListener('click', function () {
+                var id = tombol.dataset.id;
+                document.getElementById('formHapus').action = '{{ url('/pasien') }}/' + id;
+                document.getElementById('hapusId').textContent = id;
+                document.getElementById('hapusNama').textContent = tombol.dataset.nama;
+                modalHapus.show();
             });
         });
 

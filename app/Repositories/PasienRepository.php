@@ -110,4 +110,10 @@ class PasienRepository
             [$data['nama'], $data['tgl_lahir'], $data['jenis_kelamin'], $data['alamat'], $id]
         );
     }
+
+    // CRUD Pasien - Hapus pasien; gagal dengan QueryException (SQLSTATE 23000) jika masih punya kunjungan
+    public function hapus(string $id): void
+    {
+        DB::delete("DELETE FROM pasien WHERE id_pasien = ?", [$id]);
+    }
 }
