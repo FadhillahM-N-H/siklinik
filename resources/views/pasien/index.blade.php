@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-<h1 class="h3 mb-3">Data Pasien</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Data Pasien</h1>
+    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
+        <i class="bi bi-plus-lg"></i> Tambah Pasien
+    </button>
+</div>
 
 <form method="GET" action="{{ route('pasien.index') }}" class="row g-2 mb-3">
     @if($lansia)
@@ -59,4 +64,69 @@
     </small>
     {{ $daftarPasien->links('pagination::bootstrap-5') }}
 </div>
+
+{{-- Modal Tambah Pasien --}}
+<div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ route('pasien.store') }}" class="modal-content">
+            @csrf
+            <input type="hidden" name="_form" value="tambah">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Tambah Pasien</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+
+            <div class="modal-body">
+                @if(old('_form') === 'tambah' && $errors->any())
+                    <div class="alert alert-danger py-2">
+                        <ul class="mb-0 small">
+                            @foreach($errors->all() as $pesan)
+                                <li>{{ $pesan }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <p class="small text-muted">ID pasien dibuat otomatis oleh sistem.</p>
+
+                <div class="mb-3">
+                    <label class="form-label">Nama</label>
+                    <input type="text" name="nama" value="{{ old('nama') }}" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tanggal Lahir</label>
+                    <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir') }}"
+                           max="{{ config('klinik.tanggal_acuan') }}" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Jenis Kelamin</label>
+                    <select name="jenis_kelamin" class="form-select" required>
+                        <option value="">-- Pilih --</option>
+                        <option value="L" @selected(old('jenis_kelamin') === 'L')>Laki-laki</option>
+                        <option value="P" @selected(old('jenis_kelamin') === 'P')>Perempuan</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Alamat</label>
+                    <textarea name="alamat" rows="2" class="form-control" required>{{ old('alamat') }}</textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Buka kembali modal jika validasi gagal (JS Bootstrap dimuat layout setelah konten ini)
+    document.addEventListener('DOMContentLoaded', function () {
+        @if(old('_form') === 'tambah')
+            new bootstrap.Modal(document.getElementById('modalTambah')).show();
+        @endif
+    });
+</script>
 @endsection

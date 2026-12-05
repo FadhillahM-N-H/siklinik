@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PasienRequest;
 use App\Repositories\PasienRepository;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -26,5 +28,18 @@ class PasienController extends Controller
         ]);
 
         return view('pasien.index', compact('daftarPasien', 'lansia', 'cari'));
+    }
+
+    public function store(PasienRequest $request)
+    {
+        try {
+            $id = $this->pasien->tambah($request->validated());
+        } catch (QueryException $e) {
+            return back()->withInput()
+                ->with('error', 'Data pasien gagal disimpan. Silakan coba lagi.');
+        }
+
+        return redirect()->route('pasien.index')
+            ->with('success', "Pasien baru berhasil ditambahkan dengan ID {$id}.");
     }
 }

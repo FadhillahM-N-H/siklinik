@@ -60,4 +60,32 @@ class PasienRepository
 
         return DB::select($sql, $bindings);
     }
+
+    // CRUD Pasien - Tambah pasien baru dengan ID otomatis (P001, P002, dst.), dalam satu transaksi
+    public function tambah(array $data): string
+    {
+        DB::beginTransaction();
+
+        try {
+            // Ambil nomor ID tertinggi (dikunci agar dua petugas tidak mendapat ID yang sama)
+            $hasil = DB::select(
+                "SELECT MAX(CAST(SUBSTRING(id_pasien, 2) AS UNSIGNED)) AS maks FROM pasien FOR UPDATE"
+            );
+            $nomor = ((int) ($hasil[0]->maks ?? 0)) + 1;
+            $id = 'P' . str_pad((string) $nomor, 3, '0', STR_PAD_LEFT);
+
+            DB::insert(
+                "INSERT INTO pasien (id_pasien, nama, tgl_lahir, jenis_kelamin, alamat)
+                 VALUES (?, ?, ?, ?, ?)",
+                [$id, $data['nama'], $data['tgl_lahir'], $data['jenis_kelamin'], $data['alamat']]
+            );
+
+            DB::commit();
+
+            return $id;
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
 }
