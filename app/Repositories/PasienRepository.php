@@ -61,13 +61,24 @@ class PasienRepository
         return DB::select($sql, $bindings);
     }
 
+    // CRUD Pasien - Ambil satu pasien berdasarkan ID (null jika tidak ada)
+    public function temukan(string $id): ?object
+    {
+        $hasil = DB::select(
+            "SELECT id_pasien, nama, tgl_lahir, jenis_kelamin, alamat
+             FROM pasien WHERE id_pasien = ?",
+            [$id]
+        );
+
+        return $hasil[0] ?? null;
+    }
+
     // CRUD Pasien - Tambah pasien baru dengan ID otomatis (P001, P002, dst.), dalam satu transaksi
     public function tambah(array $data): string
     {
         DB::beginTransaction();
 
         try {
-            // Ambil nomor ID tertinggi (dikunci agar dua petugas tidak mendapat ID yang sama)
             $hasil = DB::select(
                 "SELECT MAX(CAST(SUBSTRING(id_pasien, 2) AS UNSIGNED)) AS maks FROM pasien FOR UPDATE"
             );
@@ -87,5 +98,16 @@ class PasienRepository
             DB::rollBack();
             throw $e;
         }
+    }
+
+    // CRUD Pasien - Ubah data pasien (ID tidak bisa diubah)
+    public function ubah(string $id, array $data): void
+    {
+        DB::update(
+            "UPDATE pasien
+             SET nama = ?, tgl_lahir = ?, jenis_kelamin = ?, alamat = ?
+             WHERE id_pasien = ?",
+            [$data['nama'], $data['tgl_lahir'], $data['jenis_kelamin'], $data['alamat'], $id]
+        );
     }
 }

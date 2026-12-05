@@ -42,4 +42,22 @@ class PasienController extends Controller
         return redirect()->route('pasien.index')
             ->with('success', "Pasien baru berhasil ditambahkan dengan ID {$id}.");
     }
+
+    public function update(PasienRequest $request, string $id)
+    {
+        if ($this->pasien->temukan($id) === null) {
+            return redirect()->route('pasien.index')
+                ->with('error', "Pasien dengan ID {$id} tidak ditemukan.");
+        }
+
+        try {
+            $this->pasien->ubah($id, $request->validated());
+        } catch (QueryException $e) {
+            return back()->withInput()
+                ->with('error', 'Data pasien gagal diubah. Silakan coba lagi.');
+        }
+
+        return redirect()->route('pasien.index')
+            ->with('success', "Data pasien {$id} berhasil diubah.");
+    }
 }

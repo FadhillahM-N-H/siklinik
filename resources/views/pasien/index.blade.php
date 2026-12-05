@@ -37,7 +37,7 @@
         <thead class="table-light">
             <tr>
                 <th>ID</th><th>Nama</th><th>Tgl Lahir</th>
-                <th>JK</th><th>Usia</th><th>Alamat</th>
+                <th>JK</th><th>Usia</th><th>Alamat</th><th>Aksi</th>
             </tr>
         </thead>
         <tbody>
@@ -49,9 +49,19 @@
                     <td>{{ $p->jenis_kelamin }}</td>
                     <td>{{ $p->usia }} th</td>
                     <td>{{ $p->alamat }}</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-ubah"
+                                data-id="{{ $p->id_pasien }}"
+                                data-nama="{{ $p->nama }}"
+                                data-tgl="{{ $p->tgl_lahir }}"
+                                data-jk="{{ $p->jenis_kelamin }}"
+                                data-alamat="{{ $p->alamat }}">
+                            <i class="bi bi-pencil"></i> Ubah
+                        </button>
+                    </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="text-center text-muted">Tidak ada data pasien yang cocok.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">Tidak ada data pasien yang cocok.</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -92,24 +102,24 @@
 
                 <div class="mb-3">
                     <label class="form-label">Nama</label>
-                    <input type="text" name="nama" value="{{ old('nama') }}" class="form-control" required>
+                    <input type="text" name="nama" value="{{ old('_form') === 'tambah' ? old('nama') : '' }}" class="form-control" required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Tanggal Lahir</label>
-                    <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir') }}"
+                    <input type="date" name="tgl_lahir" value="{{ old('_form') === 'tambah' ? old('tgl_lahir') : '' }}"
                            max="{{ config('klinik.tanggal_acuan') }}" class="form-control" required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Jenis Kelamin</label>
                     <select name="jenis_kelamin" class="form-select" required>
                         <option value="">-- Pilih --</option>
-                        <option value="L" @selected(old('jenis_kelamin') === 'L')>Laki-laki</option>
-                        <option value="P" @selected(old('jenis_kelamin') === 'P')>Perempuan</option>
+                        <option value="L" @selected(old('_form') === 'tambah' && old('jenis_kelamin') === 'L')>Laki-laki</option>
+                        <option value="P" @selected(old('_form') === 'tambah' && old('jenis_kelamin') === 'P')>Perempuan</option>
                     </select>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Alamat</label>
-                    <textarea name="alamat" rows="2" class="form-control" required>{{ old('alamat') }}</textarea>
+                    <textarea name="alamat" rows="2" class="form-control" required>{{ old('_form') === 'tambah' ? old('alamat') : '' }}</textarea>
                 </div>
             </div>
 
@@ -121,11 +131,86 @@
     </div>
 </div>
 
+{{-- Modal Ubah Pasien --}}
+<div class="modal fade" id="modalUbah" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" id="formUbah" action="{{ old('_form') === 'ubah' ? url('/pasien/' . old('_id')) : '' }}" class="modal-content">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="_form" value="ubah">
+            <input type="hidden" name="_id" id="ubahIdHidden" value="{{ old('_id') }}">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Ubah Pasien <span id="ubahIdTeks">{{ old('_id') }}</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+
+            <div class="modal-body">
+                @if(old('_form') === 'ubah' && $errors->any())
+                    <div class="alert alert-danger py-2">
+                        <ul class="mb-0 small">
+                            @foreach($errors->all() as $pesan)
+                                <li>{{ $pesan }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <div class="mb-3">
+                    <label class="form-label">Nama</label>
+                    <input type="text" name="nama" id="ubahNama" value="{{ old('_form') === 'ubah' ? old('nama') : '' }}" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tanggal Lahir</label>
+                    <input type="date" name="tgl_lahir" id="ubahTgl" value="{{ old('_form') === 'ubah' ? old('tgl_lahir') : '' }}"
+                           max="{{ config('klinik.tanggal_acuan') }}" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Jenis Kelamin</label>
+                    <select name="jenis_kelamin" id="ubahJk" class="form-select" required>
+                        <option value="">-- Pilih --</option>
+                        <option value="L" @selected(old('_form') === 'ubah' && old('jenis_kelamin') === 'L')>Laki-laki</option>
+                        <option value="P" @selected(old('_form') === 'ubah' && old('jenis_kelamin') === 'P')>Perempuan</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Alamat</label>
+                    <textarea name="alamat" id="ubahAlamat" rows="2" class="form-control" required>{{ old('_form') === 'ubah' ? old('alamat') : '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
-    // Buka kembali modal jika validasi gagal (JS Bootstrap dimuat layout setelah konten ini)
     document.addEventListener('DOMContentLoaded', function () {
+        var modalUbah = new bootstrap.Modal(document.getElementById('modalUbah'));
+
+        // Isi form ubah dari data baris yang diklik
+        document.querySelectorAll('.btn-ubah').forEach(function (tombol) {
+            tombol.addEventListener('click', function () {
+                var id = tombol.dataset.id;
+                document.getElementById('formUbah').action = '{{ url('/pasien') }}/' + id;
+                document.getElementById('ubahIdHidden').value = id;
+                document.getElementById('ubahIdTeks').textContent = id;
+                document.getElementById('ubahNama').value = tombol.dataset.nama;
+                document.getElementById('ubahTgl').value = tombol.dataset.tgl;
+                document.getElementById('ubahJk').value = tombol.dataset.jk;
+                document.getElementById('ubahAlamat').value = tombol.dataset.alamat;
+                modalUbah.show();
+            });
+        });
+
+        // Buka kembali modal jika validasi gagal
         @if(old('_form') === 'tambah')
             new bootstrap.Modal(document.getElementById('modalTambah')).show();
+        @elseif(old('_form') === 'ubah')
+            modalUbah.show();
         @endif
     });
 </script>
