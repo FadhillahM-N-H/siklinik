@@ -56,10 +56,6 @@
     <!-- Soal 4c: Kinerja Dokter per Bulan -->
     <div class="col-md-7">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold d-flex justify-content-between">
-                <span>Kinerja Dokter – {{ \App\Helpers\FormatHelper::tanggal($periode . '-01', 'F Y') }}</span>
-                <span class="badge bg-danger">Soal 4c</span>
-            </div>
             <div class="card-body">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
@@ -92,10 +88,6 @@
     <!-- Soal 4f: Komposisi Pasien L/P -->
     <div class="col-md-5">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold d-flex justify-content-between">
-                <span>Komposisi Pasien (L / P)</span>
-                <span class="badge bg-danger">Soal 4f</span>
-            </div>
             <div class="card-body d-flex flex-column justify-content-center align-items-center">
                 <div style="max-width: 240px; width: 100%;">
                     <canvas id="chartKomposisi"></canvas>
@@ -109,10 +101,6 @@
 <div class="row g-3">
     <div class="col-md-7">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold d-flex justify-content-between">
-                <span>5 Diagnosa Terbanyak</span>
-                <span class="badge bg-danger">Soal 4g</span>
-            </div>
             <div class="card-body">
                 <canvas id="chartDiagnosa" height="140"></canvas>
             </div>
@@ -121,10 +109,6 @@
 
     <div class="col-md-5">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold d-flex justify-content-between">
-                <span>Dokter Belum Menangani Pasien</span>
-                <span class="badge bg-danger">Soal 4i</span>
-            </div>
             <div class="card-body">
                 @forelse($dokterBelumAktif as $dok)
                     <div class="p-3 mb-2 bg-light rounded border-start border-4 border-warning">

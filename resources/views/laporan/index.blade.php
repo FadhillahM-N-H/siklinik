@@ -11,10 +11,6 @@
 <div class="row g-4">
     <div class="col-md-6">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold d-flex justify-content-between">
-                <span>Rata-rata Biaya Pemeriksaan per Spesialis</span>
-                <span class="badge bg-danger">Soal 4h</span>
-            </div>
             <div class="card-body">
                 <table class="table table-bordered align-middle mb-0">
                     <thead class="table-light">
@@ -44,10 +40,6 @@
 
     <div class="col-md-6">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold d-flex justify-content-between">
-                <span>Daftar Pasien Rutin (&gt; 3 Kunjungan / Tahun {{ date('Y', strtotime($tanggalAcuan)) }})</span>
-                <span class="badge bg-danger">Soal 4j</span>
-            </div>
             <div class="card-body">
                 <table class="table table-bordered align-middle mb-0">
                     <thead class="table-light">
